@@ -196,6 +196,7 @@ class TranslitLanguagePack(object):
         if not six.PY3:
             value = unicode(value)
 
+        # Apply longer rules first so substrings cannot consume them.
         if reversed:
             # Handling reversed specific translations (one side only).
             if self.reversed_specific_mapping:
@@ -204,7 +205,10 @@ class TranslitLanguagePack(object):
                 )
 
             if self.reversed_specific_pre_processor_mapping:
-                for rule in self.reversed_specific_pre_processor_mapping_keys:
+                for rule in sorted(
+                    self.reversed_specific_pre_processor_mapping_keys,
+                    key=len, reverse=True
+                ):
                     value = value.replace(
                         rule,
                         self.reversed_specific_pre_processor_mapping[rule]
@@ -212,7 +216,10 @@ class TranslitLanguagePack(object):
 
             # Handling pre-processor mappings.
             if self.reversed_pre_processor_mapping:
-                for rule in self.reversed_pre_processor_mapping_keys:
+                for rule in sorted(
+                    self.reversed_pre_processor_mapping_keys,
+                    key=len, reverse=True
+                ):
                     value = value.replace(
                         rule,
                         self.reversed_pre_processor_mapping[rule]
@@ -221,7 +228,9 @@ class TranslitLanguagePack(object):
             return value.translate(self.reversed_translation_table)
 
         if self.pre_processor_mapping:
-            for rule in self.pre_processor_mapping_keys:
+            for rule in sorted(
+                self.pre_processor_mapping, key=len, reverse=True
+            ):
                 value = value.replace(rule, self.pre_processor_mapping[rule])
         res = value.translate(self.translation_table)
 

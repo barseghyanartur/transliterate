@@ -59,6 +59,74 @@ class TransliterateTest(unittest.TestCase):
         self.pangram_serbian_latin_text = data.pangram_serbian_latin_text
         # reset_to_defaults_settings()
 
+    def test_overlapping_pre_processor_rules(self):
+        from ..contrib.languages.ru.translit_language_pack import (
+            RussianLanguagePack
+        )
+        from ..contrib.languages.bg.translit_language_pack import (
+            BulgarianLanguagePack
+        )
+        from ..contrib.languages.uk.translit_language_pack import (
+            UkrainianLanguagePack
+        )
+        from ..contrib.languages.mk.translit_language_pack import (
+            MacedonianLanguagePack
+        )
+        from ..contrib.languages.hy.translit_language_pack import (
+            ArmenianLanguagePack
+        )
+        from ..contrib.languages.ka.translit_language_pack import (
+            GeorgianLanguagePack
+        )
+
+        for pack, latin, expected in (
+            (RussianLanguagePack, u'schuka', u'\u0449\u0443\u043a\u0430'),
+            (BulgarianLanguagePack, u'shtat', u'\u0449\u0430\u0442'),
+            (UkrainianLanguagePack, u'shch', u'\u0449'),
+            (MacedonianLanguagePack, u'dzh', u'\u045f'),
+            (ArmenianLanguagePack, u'Tch', u'\u0543'),
+            (GeorgianLanguagePack, u"ch'", u'\u10ed'),
+        ):
+            self.assertEqual(
+                pack().translit(latin), expected, pack.language_code
+            )
+
+    def test_mapping_changes_after_initialization(self):
+        class Pack(TranslitLanguagePack):
+            language_code = 'test'
+            language_name = 'Test'
+            mapping = (u'a', u'a')
+            pre_processor_mapping = {u'b': u'x'}
+
+        pack = Pack()
+        pack.pre_processor_mapping[u'bc'] = u'y'
+        self.assertEqual(pack.translit(u'bc'), u'y')
+        del pack.pre_processor_mapping[u'bc']
+        self.assertEqual(pack.translit(u'bc'), u'xc')
+
+    def test_initially_empty_forward_mapping(self):
+        class Pack(TranslitLanguagePack):
+            language_code = 'test'
+            language_name = 'Test'
+            mapping = (u'a', u'a')
+            pre_processor_mapping = {}
+
+        pack = Pack()
+        pack.pre_processor_mapping[u'bc'] = u'y'
+        self.assertEqual(pack.translit(u'bc'), u'y')
+
+    def test_reversed_overlapping_rules(self):
+        class Pack(TranslitLanguagePack):
+            language_code = 'test'
+            language_name = 'Test'
+            mapping = (u'a', u'a')
+            pre_processor_mapping = {u'x': u'b', u'y': u'bc'}
+            reversed_specific_pre_processor_mapping = {
+                u'd': u'f', u'de': u'g',
+            }
+
+        self.assertEqual(Pack().translit(u'bc de', reversed=True), u'y g')
+
     @log_info
     def test_01_get_available_language_codes(self):
         """Test ``autodiscover`` and ``get_available_language_codes``."""
