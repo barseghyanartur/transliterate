@@ -104,6 +104,17 @@ class TransliterateTest(unittest.TestCase):
         del pack.pre_processor_mapping[u'bc']
         self.assertEqual(pack.translit(u'bc'), u'xc')
 
+    def test_initially_empty_forward_mapping(self):
+        class Pack(TranslitLanguagePack):
+            language_code = 'test'
+            language_name = 'Test'
+            mapping = (u'a', u'a')
+            pre_processor_mapping = {}
+
+        pack = Pack()
+        pack.pre_processor_mapping[u'bc'] = u'y'
+        self.assertEqual(pack.translit(u'bc'), u'y')
+
     def test_reversed_overlapping_rules(self):
         class Pack(TranslitLanguagePack):
             language_code = 'test'

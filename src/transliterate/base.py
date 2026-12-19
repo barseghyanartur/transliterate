@@ -229,7 +229,7 @@ class TranslitLanguagePack(object):
 
         if self.pre_processor_mapping:
             for rule in sorted(
-                self.pre_processor_mapping_keys, key=len, reverse=True
+                self.pre_processor_mapping, key=len, reverse=True
             ):
                 value = value.replace(rule, self.pre_processor_mapping[rule])
         res = value.translate(self.translation_table)
