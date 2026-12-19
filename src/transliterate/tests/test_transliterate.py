@@ -87,7 +87,22 @@ class TransliterateTest(unittest.TestCase):
             (ArmenianLanguagePack, u'Tch', u'\u0543'),
             (GeorgianLanguagePack, u"ch'", u'\u10ed'),
         ):
-            self.assertEqual(pack().translit(latin), expected, pack.language_code)
+            self.assertEqual(
+                pack().translit(latin), expected, pack.language_code
+            )
+
+    def test_mapping_changes_after_initialization(self):
+        class Pack(TranslitLanguagePack):
+            language_code = 'test'
+            language_name = 'Test'
+            mapping = (u'a', u'a')
+            pre_processor_mapping = {u'b': u'x'}
+
+        pack = Pack()
+        pack.pre_processor_mapping[u'bc'] = u'y'
+        self.assertEqual(pack.translit(u'bc'), u'y')
+        del pack.pre_processor_mapping[u'bc']
+        self.assertEqual(pack.translit(u'bc'), u'xc')
 
     def test_reversed_overlapping_rules(self):
         class Pack(TranslitLanguagePack):
