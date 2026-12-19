@@ -142,7 +142,10 @@ class TranslitLanguagePack(object):
 
         # If any pre-processor rules defined, reversing them for later use.
         if self.pre_processor_mapping:
-            self.pre_processor_mapping_keys = self.pre_processor_mapping.keys()
+            # Match longer sequences before a shorter rule consumes part of them.
+            self.pre_processor_mapping_keys = sorted(
+                self.pre_processor_mapping, key=len, reverse=True
+            )
             # If no `reversed_pre_processor_mapping` is defined, construct
             # from `pre_processor_mapping`.
             if not self.reversed_pre_processor_mapping:
@@ -152,8 +155,9 @@ class TranslitLanguagePack(object):
                         self.pre_processor_mapping.keys()
                     )
                 )
-            self.reversed_pre_processor_mapping_keys = \
-                self.reversed_pre_processor_mapping.keys()
+            self.reversed_pre_processor_mapping_keys = sorted(
+                self.reversed_pre_processor_mapping, key=len, reverse=True
+            )
 
         else:
             self.reversed_pre_processor_mapping = None
@@ -166,8 +170,9 @@ class TranslitLanguagePack(object):
                 )
 
         if self.reversed_specific_pre_processor_mapping:
-            self.reversed_specific_pre_processor_mapping_keys = \
-                self.reversed_specific_pre_processor_mapping.keys()
+            self.reversed_specific_pre_processor_mapping_keys = sorted(
+                self.reversed_specific_pre_processor_mapping, key=len, reverse=True
+            )
 
         self._characters = '[^]'
 
